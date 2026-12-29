@@ -645,9 +645,13 @@ VL53L1X_ERROR VL53L1X::VL53L1X_GetOffset(int16_t *offset)
 	uint16_t Temp;
 
 	status = VL53L1_RdWord(Device, ALGO__PART_TO_PART_RANGE_OFFSET_MM, &Temp);
-	Temp = Temp << 3;
-	Temp = Temp >> 5;
-	*offset = (int16_t)(Temp);
+	// The low 13 bits hold a signed offset in quarter millimeters.
+	int16_t offsetQuarterMm = Temp & 0x1FFF;
+	if (offsetQuarterMm & 0x1000)
+	{
+		offsetQuarterMm -= 0x2000;
+	}
+	*offset = offsetQuarterMm / 4;
 	return status;
 }
 
